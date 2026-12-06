@@ -1,0 +1,69 @@
+# ==============================================
+# 1. Secrets, Environment Variables & Credentials
+# ==============================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.secret
+secrets/
+credentials*.json
+*service-account*.json
+.npmrc
+
+# ==============================================
+# 2. Local AI Agent, Editor & IDE Configs
+# ==============================================
+.agents/
+.claude/
+.cursor/
+.gemini/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================================
+# 3. Cloud & Deployment Local State
+# ==============================================
+.vercel/
+.netlify/
+.wrangler/
+.cloudflare/
+
+# ==============================================
+# 4. Dependencies & Build Outputs
+# ==============================================
+node_modules/
+.pnp
+.pnp.*
+.next/
+out/
+build/
+dist/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# ==============================================
+# 5. Duplicate Raw Root Media (keep public/audio/earrings.mp3 tracked)
+# ==============================================
+/Malcolm Todd - Earrings*.mp3
+
+# ==============================================
+# 6. Logs & OS Junk
+# ==============================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+Desktop.ini
