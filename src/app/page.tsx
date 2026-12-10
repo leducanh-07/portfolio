@@ -10,7 +10,11 @@ import { AboutSection } from '@/components/sections/AboutSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { EntertainmentSection } from '@/components/sections/EntertainmentSection';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { LabSection } from '@/components/sections/LabSection';
+import { OpeningPortalStage } from '@/components/sections/OpeningPortalStage';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
+import { ServicesSection } from '@/components/sections/ServicesSection';
+import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 
 const INTRO_STORAGE_KEY = 'ducanh_portfolio_intro_seen';
 const INTRO_STORAGE_EVENT = 'ducanh-intro-storage';
@@ -84,9 +88,13 @@ export default function HomePage() {
       <Navbar />
 
       <main className="relative z-10">
+        <OpeningPortalStage />
         <HeroSection />
         <ProjectsSection />
+        <ServicesSection />
+        <LabSection />
         <AboutSection />
+        <TestimonialsSection />
         <EntertainmentSection />
         <ContactSection onReplayIntro={handleReplayIntro} />
       </main>

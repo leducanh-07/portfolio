@@ -106,15 +106,27 @@ describe('lrcParser', () => {
     });
   });
 
-  describe('TRACKS[0] (Earrings) contract', () => {
-    it('configures Earrings as the sole featured track with /audio/earrings.mp3 and duration 151', () => {
-      expect(TRACKS).toHaveLength(1);
+  describe('TRACKS[0] (Earrings) & Remix catalog contract', () => {
+    it('configures Earrings as the sole chill lyric track and includes the 10 remix visualizer tracks', () => {
+      const chillTracks = TRACKS.filter((track) => track.category === 'chill');
+      const remixTracks = TRACKS.filter((track) => track.category === 'remix');
+
+      expect(chillTracks).toHaveLength(1);
+      expect(remixTracks).toHaveLength(10);
+
       const earrings = TRACKS[0];
       expect(earrings.id).toBe('earrings');
+      expect(earrings.category).toBe('chill');
       expect(earrings.title).toBe('Earrings');
       expect(earrings.artist).toBe('Malcolm Todd');
       expect(earrings.audioUrl).toBe('/audio/earrings.mp3');
       expect(earrings.duration).toBe(151);
+
+      for (const remix of remixTracks) {
+        expect(remix.audioUrl).toMatch(/^\/audio\//);
+        expect(remix.duration).toBeGreaterThan(0);
+        expect(remix.lrcLyrics).toBe('');
+      }
     });
 
     it('contains LRCLIB-synced timestamps including the instrumental break at [00:48.22], verse 2 at [01:12.69], and outro at [02:29.21]', () => {

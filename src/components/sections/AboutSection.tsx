@@ -4,6 +4,11 @@ import React, { useRef, useState } from 'react';
 import { Briefcase, Cpu, Sparkles } from 'lucide-react';
 import { SkillKeyboard3D } from '@/components/sections/SkillKeyboard3D';
 import { ScrollReveal, SpotlightCard } from '@/components/ui/MotionPrimitives';
+import {
+  EditorialHeading,
+  ScrambleEyebrow,
+  ScrollLitText,
+} from '@/components/ui/TextRevealPrimitives';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
 import { TRANSLATIONS } from '@/data/translations';
@@ -112,15 +117,18 @@ export function AboutSection() {
       <div className="relative z-10 mx-auto max-w-6xl">
         {/* Eyebrow & Heading */}
         <ScrollReveal className="max-w-3xl">
-          <p className="font-mono text-xs font-medium tracking-[0.2em] text-purple-200 uppercase">
-            {t(TRANSLATIONS.about.eyebrow)}
-          </p>
-          <h2 className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl">
-            {t(TRANSLATIONS.about.heading)}
-          </h2>
-          <p className="mt-4 font-serif text-2xl italic text-pink-200 sm:text-3xl">
-            {t(PROFILE.aboutLead)}
-          </p>
+          <ScrambleEyebrow
+            text={t(TRANSLATIONS.about.eyebrow)}
+            className="font-mono text-xs font-medium tracking-[0.2em] text-purple-200 uppercase"
+          />
+          <EditorialHeading
+            text={t(TRANSLATIONS.about.heading)}
+            className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
+          />
+          <ScrollLitText
+            text={t(PROFILE.aboutLead)}
+            className="mt-4 font-serif text-2xl italic text-pink-200 sm:text-3xl"
+          />
         </ScrollReveal>
 
         {/* Narrative Bio + Interactive 3D Mechanical Keyboard + Laser Timeline */}
@@ -130,12 +138,11 @@ export function AboutSection() {
             <SpotlightCard className="group space-y-4 rounded-3xl p-6 sm:p-8">
               <div className="relative z-10 space-y-4">
                 {PROFILE.aboutBio.map((paragraph, idx) => (
-                  <p
+                  <ScrollLitText
                     key={idx}
+                    text={t(paragraph)}
                     className="text-base leading-relaxed text-purple-50/90 sm:text-lg sm:leading-relaxed"
-                  >
-                    {t(paragraph)}
-                  </p>
+                  />
                 ))}
               </div>
             </SpotlightCard>

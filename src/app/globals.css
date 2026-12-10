@@ -312,3 +312,212 @@ body {
   background-size: 14px 14px;
   background-repeat: repeat-x;
 }
+
+/* Deep 3D Showcase Utilities */
+.stage-3d-deep {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.card-3d-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-3d-back {
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pop-z-sm {
+  transform: translateZ(24px);
+}
+
+.pop-z-md {
+  transform: translateZ(42px);
+}
+
+/* Opening 3D Portal & Nocturnal Aurora Horizon */
+@keyframes portal-orbit-a {
+  from {
+    transform: rotateX(64deg) rotateY(-18deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(64deg) rotateY(-18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes portal-orbit-b {
+  from {
+    transform: rotateX(58deg) rotateY(32deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateX(58deg) rotateY(32deg) rotateZ(0deg);
+  }
+}
+
+@keyframes portal-orbit-c {
+  from {
+    transform: rotateX(74deg) rotateY(6deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(74deg) rotateY(6deg) rotateZ(360deg);
+  }
+}
+
+@keyframes portal-pulse-cue {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+    opacity: 1;
+  }
+}
+
+.portal-ring-a {
+  border-radius: 9999px;
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  box-shadow:
+    0 0 36px -6px rgba(168, 85, 247, 0.45),
+    inset 0 0 28px -8px rgba(168, 85, 247, 0.28);
+  transform: rotateX(64deg) rotateY(-18deg) rotateZ(0deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: portal-orbit-a 18s linear infinite;
+}
+
+.portal-ring-b {
+  border-radius: 9999px;
+  border: 1.5px solid rgba(217, 70, 239, 0.5);
+  box-shadow:
+    0 0 34px -6px rgba(217, 70, 239, 0.4),
+    inset 0 0 24px -8px rgba(217, 70, 239, 0.24);
+  transform: rotateX(58deg) rotateY(32deg) rotateZ(0deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: portal-orbit-b 24s linear infinite;
+}
+
+.portal-ring-c {
+  border-radius: 9999px;
+  border: 1.5px solid rgba(236, 72, 153, 0.48);
+  box-shadow:
+    0 0 30px -6px rgba(236, 72, 153, 0.38),
+    inset 0 0 22px -8px rgba(236, 72, 153, 0.22);
+  transform: rotateX(74deg) rotateY(6deg) rotateZ(0deg);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: portal-orbit-c 14s linear infinite;
+}
+
+.portal-pulse-cue {
+  animation: portal-pulse-cue 2.4s ease-in-out infinite;
+}
+
+.portal-horizon-arc {
+  background:
+    radial-gradient(
+      70% 58% at 50% 62%,
+      rgba(168, 85, 247, 0.28) 0%,
+      rgba(217, 70, 239, 0.16) 36%,
+      rgba(236, 72, 153, 0.08) 60%,
+      rgba(5, 4, 8, 0) 82%
+    ),
+    conic-gradient(
+      from 180deg at 50% 80%,
+      transparent 0deg,
+      rgba(168, 85, 247, 0.18) 140deg,
+      rgba(236, 72, 153, 0.2) 180deg,
+      rgba(217, 70, 239, 0.16) 220deg,
+      transparent 360deg
+    );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 28%,
+    black 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 28%,
+    black 72%,
+    transparent 100%
+  );
+}
+
+.portal-perspective-grid {
+  background-image:
+    linear-gradient(to right, rgba(192, 132, 252, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(192, 132, 252, 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(760px) rotateX(74deg);
+  transform-origin: 50% 0%;
+  mask-image: radial-gradient(
+    ellipse 82% 78% at 50% 18%,
+    black 10%,
+    rgba(0, 0, 0, 0.65) 48%,
+    transparent 88%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 82% 78% at 50% 18%,
+    black 10%,
+    rgba(0, 0, 0, 0.65) 48%,
+    transparent 88%
+  );
+}
+
+@keyframes monolith-sheen {
+  0%,
+  18% {
+    background-position: 100% 50%;
+  }
+  82%,
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-monolith-sheen {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #f5f3ff 34%,
+    #c084fc 45%,
+    #f472b6 50%,
+    #ffffff 55%,
+    #e9d5ff 66%,
+    #ffffff 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 50%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: monolith-sheen 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-drift,
+  .animate-vinyl-spin,
+  .animate-vinyl-spin-fast,
+  .animate-apple-dot,
+  .portal-ring-a,
+  .portal-ring-b,
+  .portal-ring-c,
+  .portal-pulse-cue,
+  .text-monolith-sheen {
+    animation: none !important;
+  }
+
+  .text-monolith-sheen {
+    background-position: 0% 50%;
+  }
+}

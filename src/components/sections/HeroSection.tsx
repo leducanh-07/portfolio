@@ -25,11 +25,33 @@ import {
 } from 'lucide-react';
 import { DevReceiptModal } from '@/components/ui/DevReceiptModal';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { BlurSlideText } from '@/components/ui/TextRevealPrimitives';
 import { useAudio } from '@/context/AudioContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
+import { IMPACT_METRICS } from '@/data/showcase';
 import { TRANSLATIONS } from '@/data/translations';
 import { gsap, useGSAP } from '@/lib/gsapClient';
+
+function subscribeReducedMotion(callback: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (typeof mq.addEventListener === 'function') {
+    mq.addEventListener('change', callback);
+    return () => mq.removeEventListener('change', callback);
+  }
+  mq.addListener(callback);
+  return () => mq.removeListener(callback);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function subscribeFinePointer(callback: () => void) {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -70,10 +92,18 @@ export function HeroSection() {
   const { isPlaying, play } = useAudio();
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [hcmTime, setHcmTime] = useState('');
+  const [displayCounts, setDisplayCounts] = useState<number[]>(() =>
+    IMPACT_METRICS.map((item) => item.value)
+  );
   const isFinePointer = useSyncExternalStore(
     subscribeFinePointer,
     getFinePointerSnapshot,
     () => true
+  );
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false
   );
 
   useEffect(() => {
@@ -94,6 +124,78 @@ export function HeroSection() {
   const watermarkRef = useRef<HTMLSpanElement | null>(null);
   const editorialColRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const impactStripRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const stripEl = impactStripRef.current;
+    if (
+      !stripEl ||
+      prefersReducedMotion ||
+      typeof IntersectionObserver !== 'function'
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let hasExitedOnce = false;
+
+    const cancelCountRaf = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const runCountUp = () => {
+      cancelCountRaf();
+      const durationMs = 850;
+      const startTime = performance.now();
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        setDisplayCounts(
+          IMPACT_METRICS.map((item) => Math.round(item.value * eased))
+        );
+
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          rafId = 0;
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (!entry.isIntersecting) {
+          hasExitedOnce = true;
+          cancelCountRaf();
+          setDisplayCounts(IMPACT_METRICS.map(() => 0));
+          return;
+        }
+
+        if (hasExitedOnce || entry.intersectionRatio >= 0.2) {
+          runCountUp();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(stripEl);
+
+    return () => {
+      cancelCountRaf();
+      observer.disconnect();
+    };
+  }, [prefersReducedMotion]);
 
   // Draggable lanyard physics values
   const dragX = useMotionValue(0);
@@ -230,8 +332,8 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      id="top"
-      className="relative flex min-h-screen items-center overflow-x-clip px-4 pb-20 pt-28 sm:px-6 lg:px-10"
+      id="hero"
+      className="relative flex min-h-screen flex-col justify-center overflow-x-clip px-4 pb-24 pt-28 sm:px-6 lg:px-10"
     >
       {/* Massive PORTFOLIO Editorial Watermark with Scroll-Scrubbed Tracking */}
       <div
@@ -264,8 +366,9 @@ export function HeroSection() {
         ))}
       </div>
 
-      {/* Main Two-Column Grid */}
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      {/* Main Two-Column Grid + Impact Proof Strip Container */}
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
+        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         {/* Left Editorial Column */}
         <div ref={editorialColRef} className="perspective-stage lg:col-span-7">
           {/* Availability Pill + Live HCM Clock Telemetry */}
@@ -307,9 +410,10 @@ export function HeroSection() {
           </h1>
 
           {/* High-Contrast Subtitle */}
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-purple-50/90 sm:text-lg sm:leading-relaxed">
-            {t(PROFILE.heroSubtitle)}
-          </p>
+          <BlurSlideText
+            text={t(PROFILE.heroSubtitle)}
+            className="mt-6 max-w-xl text-base leading-relaxed text-purple-50/90 sm:text-lg sm:leading-relaxed"
+          />
 
           {/* Primary CTAs with Elastic Magnetic Pull */}
           <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
@@ -556,6 +660,53 @@ export function HeroSection() {
               </div>
             </div>
           </motion.div>
+        </div>
+        </div>
+
+        {/* 4-Item Bidirectional Count-Up Impact Proof Strip */}
+        <div
+          ref={impactStripRef}
+          data-testid="hero-impact-strip"
+          className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+        >
+          {IMPACT_METRICS.map((item, idx) => {
+            const shownValue = prefersReducedMotion
+              ? item.value
+              : (displayCounts[idx] ?? item.value);
+
+            return (
+              <div
+                key={item.id}
+                className="glass-card group relative overflow-hidden rounded-2xl border border-purple-300/20 px-4 py-4 transition-colors duration-300 hover:border-pink-400/50 sm:px-5 sm:py-5"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 85% 15%, rgba(236,72,153,0.18), rgba(168,85,247,0.08) 55%, transparent 80%)',
+                  }}
+                />
+                <div className="relative z-10 flex items-baseline gap-0.5">
+                  {item.prefix && (
+                    <span className="font-mono text-lg font-bold text-pink-300 sm:text-xl">
+                      {item.prefix}
+                    </span>
+                  )}
+                  <span className="bg-gradient-to-r from-white via-purple-100 to-pink-200 bg-clip-text font-sans text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
+                    {shownValue}
+                    {item.suffix}
+                  </span>
+                </div>
+                <p className="relative z-10 mt-1 text-xs font-semibold text-purple-100 sm:text-sm">
+                  {t(item.label)}
+                </p>
+                <p className="relative z-10 mt-0.5 font-mono text-[11px] leading-snug text-purple-200/70">
+                  {t(item.detail)}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
 

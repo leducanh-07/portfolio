@@ -12,6 +12,11 @@ import {
   Send,
 } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import {
+  BlurSlideText,
+  EditorialHeading,
+  ScrambleEyebrow,
+} from '@/components/ui/TextRevealPrimitives';
 import { useLanguage } from '@/context/LanguageContext';
 import { PROFILE } from '@/data/profile';
 import { TRANSLATIONS } from '@/data/translations';
@@ -253,18 +258,19 @@ export function ContactSection({ onReplayIntro }: ContactSectionProps) {
             className="flex flex-col justify-between lg:col-span-5"
           >
             <div>
-              <p className="font-mono text-xs font-medium tracking-[0.2em] text-pink-300 uppercase">
-                {t(TRANSLATIONS.contact.eyebrow)}
-              </p>
-              <h2
+              <ScrambleEyebrow
+                text={t(TRANSLATIONS.contact.eyebrow)}
+                className="font-mono text-xs font-medium tracking-[0.2em] text-pink-300 uppercase"
+              />
+              <EditorialHeading
                 ref={headingRef}
+                text={t(TRANSLATIONS.contact.heading)}
                 className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
-              >
-                {t(TRANSLATIONS.contact.heading)}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-purple-50/85 sm:text-lg">
-                {t(TRANSLATIONS.contact.subtitle)}
-              </p>
+              />
+              <BlurSlideText
+                text={t(TRANSLATIONS.contact.subtitle)}
+                className="mt-4 text-base leading-relaxed text-purple-50/85 sm:text-lg"
+              />
 
               {/* Direct Email Copy Pill */}
               <div className="mt-8 flex flex-wrap items-center gap-3">

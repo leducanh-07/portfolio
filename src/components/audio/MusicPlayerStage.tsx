@@ -40,7 +40,10 @@ export function MusicPlayerStage() {
   const clampedTime = Math.min(currentTime, safeDuration);
   const progressPct = Math.max(0, Math.min(100, (clampedTime / safeDuration) * 100));
   const effectiveVolume = isMuted ? 0 : volume;
-  const hasMultipleTracks = tracks.length > 1;
+  const categoryTrackCount = tracks.filter(
+    (track) => track.category === currentTrack.category
+  ).length;
+  const hasMultipleTracks = categoryTrackCount > 1;
 
   return (
     <div className="flex w-full flex-col justify-between gap-5">
@@ -144,8 +147,8 @@ export function MusicPlayerStage() {
               </div>
 
               <div className="flex items-end justify-between">
-                <span className="font-mono text-[9px] font-medium tracking-[0.18em] text-purple-100/75 uppercase">
-                  MALCOLM TODD
+                <span className="truncate font-mono text-[9px] font-medium tracking-[0.18em] text-purple-100/75 uppercase">
+                  {currentTrack.artist.toUpperCase()}
                 </span>
               </div>
             </div>

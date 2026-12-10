@@ -1,17 +1,34 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { AudioLines, Coffee, Film, Gamepad2, Headphones, Music2 } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  AudioLines,
+  Coffee,
+  Film,
+  Gamepad2,
+  Headphones,
+  ListMusic,
+  Moon,
+  Music2,
+  Zap,
+} from 'lucide-react';
 import { AudioVisualizerCanvas } from '@/components/audio/AudioVisualizerCanvas';
 import { MusicPlayerStage } from '@/components/audio/MusicPlayerStage';
 import { ShootingStarsLayer } from '@/components/audio/ShootingStarsLayer';
 import { SyncedLyricsPanel } from '@/components/audio/SyncedLyricsPanel';
 import { ScrollReveal, SpotlightCard } from '@/components/ui/MotionPrimitives';
+import {
+  BlurSlideText,
+  EditorialHeading,
+  ScrambleEyebrow,
+} from '@/components/ui/TextRevealPrimitives';
 import { useAudio } from '@/context/AudioContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { ENTERTAINMENT_BENTO } from '@/data/entertainment';
 import { TRANSLATIONS } from '@/data/translations';
-import type { EntertainmentBentoItem } from '@/types/portfolio';
+import { formatTime } from '@/lib/lrcParser';
+import type { EntertainmentBentoItem, TrackCategory } from '@/types/portfolio';
 
 function renderBentoIcon(kind: EntertainmentBentoItem['kind']) {
   switch (kind) {
@@ -25,10 +42,55 @@ function renderBentoIcon(kind: EntertainmentBentoItem['kind']) {
 }
 
 export function EntertainmentSection() {
-  const { isPlaying, activeLyricText, currentTrack } = useAudio();
+  const { tracks, isPlaying, activeLyricText, currentTrack, selectTrack } =
+    useAudio();
   const { t } = useLanguage();
   const [rightMode, setRightMode] = useState<'lyrics' | 'spectrum'>('lyrics');
+  const [remixView, setRemixView] = useState<'visualizer' | 'playlist'>(
+    'visualizer'
+  );
   const sectionRef = useRef<HTMLElement | null>(null);
+
+  const chillTrack = useMemo(
+    () => tracks.find((track) => track.category === 'chill') ?? tracks[0],
+    [tracks]
+  );
+  const remixTracks = useMemo(
+    () => tracks.filter((track) => track.category === 'remix'),
+    [tracks]
+  );
+  const lastRemixIdRef = useRef<string>(remixTracks[0]?.id ?? '');
+
+  useEffect(() => {
+    if (currentTrack.category === 'remix') {
+      lastRemixIdRef.current = currentTrack.id;
+    }
+  }, [currentTrack]);
+
+  const activeMood: TrackCategory = currentTrack.category;
+  const isRemixMood = activeMood === 'remix';
+  const activeRemixPos = isRemixMood
+    ? Math.max(
+        0,
+        remixTracks.findIndex((track) => track.id === currentTrack.id)
+      )
+    : 0;
+
+  const handleMoodSwitch = (nextMood: TrackCategory) => {
+    if (nextMood === activeMood) return;
+    if (nextMood === 'chill') {
+      if (chillTrack) {
+        selectTrack(chillTrack.id, isPlaying);
+      }
+      return;
+    }
+
+    const targetId = lastRemixIdRef.current || remixTracks[0]?.id;
+    if (targetId) {
+      setRemixView('visualizer');
+      selectTrack(targetId, isPlaying);
+    }
+  };
 
   return (
     <section
@@ -36,7 +98,7 @@ export function EntertainmentSection() {
       id="entertainment"
       className="relative w-full overflow-x-clip py-24 sm:py-32"
     >
-      {/* Infinite Shooting Stars when scrolling into 03 / Entertainment */}
+      {/* Infinite Shooting Stars when scrolling into 06 / Entertainment */}
       <ShootingStarsLayer containerRef={sectionRef} />
 
       {/* Full-bleed soft circular radial halo with zero rectangular clipping */}
@@ -56,22 +118,28 @@ export function EntertainmentSection() {
         <ScrollReveal className="max-w-2xl">
           <div className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-purple-200">
             <Headphones className="h-3.5 w-3.5 text-pink-400" />
-            <span>{t(TRANSLATIONS.entertainment.eyebrow)}</span>
+            <ScrambleEyebrow
+              as="span"
+              text={t(TRANSLATIONS.entertainment.eyebrow)}
+            />
           </div>
 
-          <h2 className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl">
-            {t(TRANSLATIONS.entertainment.heading)}
-          </h2>
+          <EditorialHeading
+            text={t(TRANSLATIONS.entertainment.heading)}
+            className="editorial-heading mt-3 text-4xl text-white sm:text-5xl lg:text-6xl"
+          />
 
-          <p className="mt-4 text-base leading-relaxed text-purple-50/85 sm:text-lg">
-            {t(TRANSLATIONS.entertainment.subtitle)}
-          </p>
+          <BlurSlideText
+            text={t(TRANSLATIONS.entertainment.subtitle)}
+            className="mt-4 text-base leading-relaxed text-purple-50/85 sm:text-lg"
+          />
         </ScrollReveal>
 
-        {/* Compact Apple Music iPadOS / Liquid Glass Player + Lyrics Window */}
+        {/* Compact Apple Music iPadOS / Liquid Glass Player + Lyrics / Beat LED Window */}
         <ScrollReveal id="music-stage" delay={0.08} className="relative mt-10 sm:mt-12">
           <div
             data-testid="apple-music-window"
+            data-mood={activeMood}
             className="apple-liquid-glass relative mx-auto max-w-5xl overflow-hidden rounded-[2rem]"
           >
             {/* Dynamic Ambient Album Mesh (GPU transform/opacity only, zero hue-rotate) */}
@@ -102,67 +170,225 @@ export function EntertainmentSection() {
                 <MusicPlayerStage />
               </div>
 
-              {/* Right Pane: Apple Segmented Toggle + Synced Lyrics / Spectrum */}
-              <div className="flex h-[410px] flex-col overflow-hidden lg:col-span-7 lg:h-full">
+              {/* Right Pane: Mood Switcher + Synced Lyrics (Chill) / Beat-Reactive LED & Up Next (Remix) */}
+              <div className="flex h-[420px] flex-col overflow-hidden lg:col-span-7 lg:h-full">
                 {/* Compact Header Bar */}
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-3 sm:gap-3 sm:px-7 sm:py-3.5">
-                  <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-purple-100/75">
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isPlaying
-                          ? 'animate-pulse bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.9)]'
-                          : 'bg-purple-300/45'
-                      }`}
-                    />
-                    <span className="hidden truncate min-[380px]:inline">
-                      {rightMode === 'lyrics'
-                        ? t(TRANSLATIONS.entertainment.clickToSeek)
-                        : t(TRANSLATIONS.entertainment.liveSpectrum)}
-                    </span>
-                  </div>
-
-                  {/* Apple Liquid Glass Segmented Pill */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-3 sm:gap-3 sm:px-6 sm:py-3.5">
+                  {/* Mood Switcher: Chill <-> Remix */}
                   <div
-                    role="tablist"
-                    aria-label="Entertainment view mode"
-                    className="inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/[0.05] p-1"
+                    data-testid="music-mood-switcher"
+                    className="inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5"
                   >
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={rightMode === 'lyrics'}
-                      onClick={() => setRightMode('lyrics')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
-                        rightMode === 'lyrics'
-                          ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
-                          : 'text-white/60 hover:text-white'
+                      aria-pressed={!isRemixMood}
+                      onClick={() => handleMoodSwitch('chill')}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
+                        !isRemixMood
+                          ? 'bg-white/15 text-white shadow-[0_2px_10px_rgba(168,85,247,0.3)]'
+                          : 'text-white/55 hover:text-white'
                       }`}
                     >
-                      <Music2 className="h-3.5 w-3.5" />
-                      <span>{t(TRANSLATIONS.entertainment.lyricsTab)}</span>
+                      <Moon className="h-3 w-3 text-purple-300" aria-hidden="true" />
+                      <span>{t(TRANSLATIONS.entertainment.chillMode)}</span>
                     </button>
 
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={rightMode === 'spectrum'}
-                      onClick={() => setRightMode('spectrum')}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
-                        rightMode === 'spectrum'
-                          ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
-                          : 'text-white/60 hover:text-white'
-                      }`}
-                    >
-                      <AudioLines className="h-3.5 w-3.5" />
-                      <span>{t(TRANSLATIONS.entertainment.spectrumTab)}</span>
-                    </button>
+                    {remixTracks.length > 0 && (
+                      <button
+                        type="button"
+                        aria-pressed={isRemixMood}
+                        onClick={() => handleMoodSwitch('remix')}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                          isRemixMood
+                            ? 'bg-gradient-to-r from-fuchsia-500/85 to-pink-500/85 text-white shadow-[0_2px_12px_rgba(236,72,153,0.4)]'
+                            : 'text-white/55 hover:text-white'
+                        }`}
+                      >
+                        <Zap className="h-3 w-3 text-pink-300" aria-hidden="true" />
+                        <span>{t(TRANSLATIONS.entertainment.remixMode)}</span>
+                      </button>
+                    )}
                   </div>
+
+                  {/* Right Control: [Lyrics | Spectrum] in Chill OR [Beat LED | Up Next] in Remix */}
+                  {!isRemixMood ? (
+                    <div
+                      role="tablist"
+                      aria-label="Entertainment view mode"
+                      className="inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/[0.05] p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={rightMode === 'lyrics'}
+                        onClick={() => setRightMode('lyrics')}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                          rightMode === 'lyrics'
+                            ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
+                            : 'text-white/60 hover:text-white'
+                        }`}
+                      >
+                        <Music2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t(TRANSLATIONS.entertainment.lyricsTab)}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={rightMode === 'spectrum'}
+                        onClick={() => setRightMode('spectrum')}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                          rightMode === 'spectrum'
+                            ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
+                            : 'text-white/60 hover:text-white'
+                        }`}
+                      >
+                        <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t(TRANSLATIONS.entertainment.spectrumTab)}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      role="tablist"
+                      aria-label="Remix view mode"
+                      className="inline-flex shrink-0 items-center rounded-full border border-white/10 bg-white/[0.05] p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={remixView === 'visualizer'}
+                        onClick={() => setRemixView('visualizer')}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                          remixView === 'visualizer'
+                            ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
+                            : 'text-white/60 hover:text-white'
+                        }`}
+                      >
+                        <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t(TRANSLATIONS.entertainment.beatLedTab)}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={remixView === 'playlist'}
+                        onClick={() => setRemixView('playlist')}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                          remixView === 'playlist'
+                            ? 'bg-gradient-to-r from-purple-500/80 to-pink-500/80 text-white shadow-[0_2px_12px_rgba(236,72,153,0.35)]'
+                            : 'text-white/60 hover:text-white'
+                        }`}
+                      >
+                        <ListMusic className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {t(TRANSLATIONS.entertainment.upNextTab)} ({remixTracks.length})
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Pane Viewport */}
                 <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-                  {rightMode === 'lyrics' ? (
+                  {isRemixMood ? (
+                    remixView === 'visualizer' ? (
+                      <>
+                        {/* Full Beat-Reactive Electronic LED Matrix Stage */}
+                        <div className="relative min-h-0 flex-1 px-4 pt-3 pb-1">
+                          <AudioVisualizerCanvas variant="full" />
+                        </div>
+
+                        {/* Single-Row Active Remix Footer + Quick Up Next Trigger */}
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.07] bg-black/25 px-4 py-3 sm:px-6">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                isPlaying
+                                  ? 'animate-pulse bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.9)]'
+                                  : 'bg-purple-300/45'
+                              }`}
+                            />
+                            <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-pink-200 tabular-nums">
+                              {String(activeRemixPos + 1).padStart(2, '0')} /{' '}
+                              {remixTracks.length}
+                            </span>
+                            <span className="truncate text-xs font-semibold text-white sm:text-sm">
+                              {currentTrack.title}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            data-testid="open-remix-queue-btn"
+                            onClick={() => setRemixView('playlist')}
+                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-purple-300/25 bg-white/[0.06] px-3 py-1 font-mono text-[11px] font-medium text-purple-100 transition hover:border-pink-400/55 hover:bg-purple-500/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                          >
+                            <ListMusic className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+                            <span>
+                              {t(TRANSLATIONS.entertainment.upNextTab)} ·{' '}
+                              {remixTracks.length}
+                            </span>
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      /* Apple Music Vertical Up Next Playlist */
+                      <div
+                        data-testid="remix-track-list"
+                        aria-label={t(TRANSLATIONS.entertainment.remixPlaylistLabel)}
+                        className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-5"
+                      >
+                        <div className="flex flex-col gap-1.5">
+                          {remixTracks.map((track, idx) => {
+                            const isSelected = track.id === currentTrack.id;
+                            return (
+                              <button
+                                key={track.id}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => {
+                                  selectTrack(track.id, true);
+                                  setRemixView('visualizer');
+                                }}
+                                className={`group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
+                                  isSelected
+                                    ? 'border-pink-400/50 bg-gradient-to-r from-purple-500/22 to-pink-500/18 text-white shadow-[0_6px_22px_-8px_rgba(236,72,153,0.45)]'
+                                    : 'border-white/[0.06] bg-white/[0.025] text-purple-50/90 hover:border-purple-300/30 hover:bg-white/[0.07] hover:text-white'
+                                }`}
+                              >
+                                <div
+                                  aria-hidden="true"
+                                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${track.coverGradient} shadow-inner ring-1 ring-white/20`}
+                                >
+                                  {isSelected && isPlaying ? (
+                                    <AudioLines className="h-4 w-4 animate-pulse text-white" />
+                                  ) : (
+                                    <span className="font-mono text-xs font-bold text-white/95">
+                                      {String(idx + 1).padStart(2, '0')}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="truncate font-sans text-sm font-semibold text-white">
+                                    {track.title}
+                                  </div>
+                                  <div className="truncate text-xs text-purple-200/70">
+                                    {track.artist} · {track.album}
+                                  </div>
+                                </div>
+
+                                <span className="shrink-0 font-mono text-xs tabular-nums text-white/55">
+                                  {formatTime(track.duration)}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )
+                  ) : rightMode === 'lyrics' ? (
                     <>
                       <div className="min-h-0 flex-1 overflow-hidden">
                         <SyncedLyricsPanel />

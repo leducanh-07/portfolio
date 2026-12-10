@@ -71,6 +71,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const playRequestIdRef = useRef<number>(0);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const analyserDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const timeDomainDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const mediaWebAudioRef = useRef<globalThis.AudioContext | null>(null);
   const mediaSourceBoundRef = useRef<boolean>(false);
 
@@ -197,8 +198,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       const ctx = new AudioConstructor();
       const source = ctx.createMediaElementSource(audio);
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      analyser.smoothingTimeConstant = 0.82;
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.45;
+      analyser.minDecibels = -85;
+      analyser.maxDecibels = -12;
 
       source.connect(analyser);
       analyser.connect(ctx.destination);
@@ -206,6 +209,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       mediaWebAudioRef.current = ctx;
       analyserRef.current = analyser;
       analyserDataRef.current = new Uint8Array(analyser.frequencyBinCount);
+      timeDomainDataRef.current = new Uint8Array(analyser.fftSize);
       mediaSourceBoundRef.current = true;
 
       if (ctx.state === 'suspended') {
@@ -224,6 +228,20 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       analyser.getByteFrequencyData(buffer);
+      return buffer;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const getTimeDomainData = useCallback((): Uint8Array | null => {
+    const analyser = analyserRef.current;
+    const buffer = timeDomainDataRef.current;
+    if (!analyser || !buffer || !isPlayingRef.current || isUsingFallbackRef.current) {
+      return null;
+    }
+    try {
+      analyser.getByteTimeDomainData(buffer);
       return buffer;
     } catch {
       return null;
@@ -428,13 +446,35 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     [playTrackInternal, stopFallbackTimer, stopSynth]
   );
 
+  const getCategoryStepIndex = useCallback((fromIndex: number, delta: 1 | -1) => {
+    const activeCategory = TRACKS[fromIndex]?.category ?? 'chill';
+    const indices: number[] = [];
+    for (let i = 0; i < TRACKS.length; i += 1) {
+      if (TRACKS[i].category === activeCategory) {
+        indices.push(i);
+      }
+    }
+    if (indices.length === 0) {
+      return ((fromIndex + delta) % TRACKS.length + TRACKS.length) % TRACKS.length;
+    }
+    const pos = indices.indexOf(fromIndex);
+    if (pos === -1) return indices[0];
+    return indices[(pos + delta + indices.length) % indices.length];
+  }, []);
+
   const nextTrack = useCallback(() => {
-    switchToTrackIndex(currentTrackIndexRef.current + 1, isPlayingRef.current);
-  }, [switchToTrackIndex]);
+    switchToTrackIndex(
+      getCategoryStepIndex(currentTrackIndexRef.current, 1),
+      isPlayingRef.current
+    );
+  }, [getCategoryStepIndex, switchToTrackIndex]);
 
   const prevTrack = useCallback(() => {
-    switchToTrackIndex(currentTrackIndexRef.current - 1, isPlayingRef.current);
-  }, [switchToTrackIndex]);
+    switchToTrackIndex(
+      getCategoryStepIndex(currentTrackIndexRef.current, -1),
+      isPlayingRef.current
+    );
+  }, [getCategoryStepIndex, switchToTrackIndex]);
 
   const selectTrack = useCallback(
     (trackId: string, autoPlay = true) => {
@@ -447,9 +487,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     handleTrackCompleteRef.current = () => {
-      switchToTrackIndex(currentTrackIndexRef.current + 1, true);
+      switchToTrackIndex(
+        getCategoryStepIndex(currentTrackIndexRef.current, 1),
+        true
+      );
     };
-  }, [switchToTrackIndex]);
+  }, [getCategoryStepIndex, switchToTrackIndex]);
 
   const seek = useCallback((time: number) => {
     const safeTime = Number.isFinite(time) ? time : 0;
@@ -620,6 +663,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       mediaWebAudioRef.current = null;
       analyserRef.current = null;
       analyserDataRef.current = null;
+      timeDomainDataRef.current = null;
       mediaSourceBoundRef.current = false;
       audioRef.current = null;
     };
@@ -703,6 +747,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       setVolume,
       toggleMute,
       getFrequencyData,
+      getTimeDomainData,
     }),
     [
       currentTrack,
@@ -727,6 +772,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       setVolume,
       toggleMute,
       getFrequencyData,
+      getTimeDomainData,
     ]
   );
 

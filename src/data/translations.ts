@@ -1,8 +1,44 @@
 import type { Language } from '@/types/portfolio';
 
 export const TRANSLATIONS = {
+  portal: {
+    eyebrow: {
+      en: 'CREATIVE DEVELOPER · HCMC · 2026',
+      vi: 'LẬP TRÌNH VIÊN SÁNG TẠO · TP.HCM · 2026',
+    },
+    monolithName: {
+      en: 'DUC ANH',
+      vi: 'ĐỨC ANH',
+    },
+    subtitle: {
+      en: 'Nocturnal Editorial Web · Pure CSS 3D · Synced Audio Craft',
+      vi: 'Web Editorial Ban Đêm · CSS 3D Thuần Túy · Âm Thanh Đồng Bộ',
+    },
+    scrollToEnter: {
+      en: 'Scroll to Enter',
+      vi: 'Cuộn để Bước vào',
+    },
+    scrollToEnterAria: {
+      en: 'Scroll down to enter portfolio hero section',
+      vi: 'Cuộn xuống để vào phần giới thiệu chính',
+    },
+    audioPlay: {
+      en: 'Play Soundtrack · Earrings',
+      vi: 'Phát Nhạc Nền · Earrings',
+    },
+    audioPause: {
+      en: 'Pause · Earrings',
+      vi: 'Tạm Dừng · Earrings',
+    },
+    stageAria: {
+      en: '3D Orbital Entrance Portal',
+      vi: 'Cổng Không Gian 3D Mở Đầu',
+    },
+  },
   nav: {
     work: { en: 'Work', vi: 'Dự án' },
+    services: { en: 'Services', vi: 'Dịch vụ' },
+    lab: { en: 'Lab', vi: 'Thử nghiệm' },
     about: { en: 'About', vi: 'Giới thiệu' },
     entertainment: { en: 'Entertainment', vi: 'Giải trí' },
     contact: { en: 'Contact', vi: 'Liên hệ' },
@@ -61,9 +97,65 @@ export const TRANSLATIONS = {
     livePreview: { en: 'Live Preview', vi: 'Xem Trực Tiếp' },
     sourceCode: { en: 'Source Code', vi: 'Mã Nguồn' },
     closeModal: { en: 'Close modal', vi: 'Đóng hộp thoại' },
+    flip3d: { en: 'Flip 3D', vi: 'Lật 3D' },
+    flipFront: { en: 'Front View', vi: 'Mặt Trước' },
+    prevSlide: { en: 'Previous project', vi: 'Dự án trước' },
+    nextSlide: { en: 'Next project', vi: 'Dự án tiếp theo' },
+    autoPlay: { en: 'Auto-Play', vi: 'Tự động phát' },
+    paused: { en: 'Paused', vi: 'Đang tạm dừng' },
+    focusDialAria: { en: 'Project focus dial', vi: 'Vòng xoay chọn dự án' },
+    coverflowAria: {
+      en: 'Selected projects 3D coverflow',
+      vi: 'Trình diễn 3D các dự án chọn lọc',
+    },
+    dragHint: {
+      en: 'Drag, click side cards, or use arrow keys',
+      vi: 'Kéo, chạm thẻ bên cạnh hoặc dùng phím mũi tên',
+    },
+  },
+  services: {
+    eyebrow: { en: '02 / Services & Capabilities', vi: '02 / Dịch vụ & Năng lực' },
+    heading: {
+      en: 'Precision craft across every layer.',
+      vi: 'Kỹ nghệ chuẩn xác trên từng lớp giao diện.',
+    },
+    subtitle: {
+      en: 'Hover or select a capability pillar to orbit the 3D architectural stage.',
+      vi: 'Rê chuột hoặc chọn từng trụ cột năng lực để xoay sân khấu kiến trúc 3D.',
+    },
+    deliverablesLabel: { en: 'Core Deliverables', vi: 'Hạng mục Bàn giao' },
+    autoPlay: { en: 'Auto-Orbit', vi: 'Tự động xoay' },
+    paused: { en: 'Paused', vi: 'Đang tạm dừng' },
+    prevSlide: { en: 'Previous capability', vi: 'Dịch vụ trước' },
+    nextSlide: { en: 'Next capability', vi: 'Dịch vụ tiếp theo' },
+    stageAria: {
+      en: '3D Orbital Service Prism Showcase',
+      vi: 'Trình diễn Khối lăng kính Dịch vụ 3D',
+    },
+  },
+  lab: {
+    eyebrow: { en: '03 / Process & Interactive Lab', vi: '03 / Quy trình & Phòng Lab Tương tác' },
+    heading: {
+      en: 'From wireframe thesis to 60fps reality.',
+      vi: 'Từ giả thuyết khung lưới đến thực tại 60fps.',
+    },
+    subtitle: {
+      en: 'Explore the 5-card interactive process deck — hover, drag, or click any card to inspect its telemetry.',
+      vi: 'Khám phá bộ bài quy trình 5 thẻ — rê chuột, kéo hoặc chạm để phóng to thông số từng bước.',
+    },
+    hypothesisLabel: { en: 'Engineering Thesis', vi: 'Giả thuyết Kỹ thuật' },
+    benchmarkLabel: { en: 'Measured Result', vi: 'Kết quả Đo lường' },
+    autoPlay: { en: 'Auto-Spotlight', vi: 'Tự động chiếu điểm' },
+    paused: { en: 'Paused', vi: 'Đang tạm dừng' },
+    prevSlide: { en: 'Previous experiment', vi: 'Thử nghiệm trước' },
+    nextSlide: { en: 'Next experiment', vi: 'Thử nghiệm tiếp theo' },
+    deckAria: {
+      en: '3D Fanned Lab Process Deck',
+      vi: 'Bộ bài Quy trình Lab 3D',
+    },
   },
   about: {
-    eyebrow: { en: '02 / About & Craft', vi: '02 / Giới thiệu & Tay nghề' },
+    eyebrow: { en: '04 / About & Craft', vi: '04 / Giới thiệu & Tay nghề' },
     heading: {
       en: 'Engineering with an editorial eye.',
       vi: 'Tư duy kỹ thuật qua lăng kính biên tập.',
@@ -77,8 +169,34 @@ export const TRANSLATIONS = {
     keyboardSoundOn: { en: 'Sound On', vi: 'Bật tiếng' },
     keyboardSoundOff: { en: 'Muted', vi: 'Tắt tiếng' },
   },
+  testimonials: {
+    eyebrow: {
+      en: '05 / Testimonials & Recognition',
+      vi: '05 / Đánh giá & Ghi nhận',
+    },
+    heading: {
+      en: 'Trusted by founders & creative teams.',
+      vi: 'Được tin tưởng bởi nhà sáng lập & đội ngũ sáng tạo.',
+    },
+    subtitle: {
+      en: 'Collaborations measured in craft quality, speed, and lasting product impact.',
+      vi: 'Những dự án hợp tác được đo bằng độ tinh xảo, tốc độ và giá trị sản phẩm bền vững.',
+    },
+    recognitionTitle: {
+      en: 'Recognition & Honors',
+      vi: 'Ghi nhận & Giải thưởng',
+    },
+    autoPlay: { en: 'Auto-Cycle', vi: 'Tự động chuyển' },
+    paused: { en: 'Paused', vi: 'Đang tạm dừng' },
+    prevSlide: { en: 'Previous testimonial', vi: 'Đánh giá trước' },
+    nextSlide: { en: 'Next testimonial', vi: 'Đánh giá tiếp theo' },
+    deckAria: {
+      en: '3D Stacked Testimonials Deck',
+      vi: 'Chồng thẻ Đánh giá 3D',
+    },
+  },
   entertainment: {
-    eyebrow: { en: '03 / Entertainment', vi: '03 / Góc Giải trí' },
+    eyebrow: { en: '06 / Entertainment', vi: '06 / Góc Giải trí' },
     heading: {
       en: 'Music stage & late-night sanctuary.',
       vi: 'Sân khấu âm nhạc & không gian thư giãn.',
@@ -108,13 +226,22 @@ export const TRANSLATIONS = {
     spectrumTab: { en: 'Spectrum', vi: 'Phổ nhạc' },
     liveSpectrum: { en: 'Live Audio Spectrum', vi: 'Phổ nhạc trực tiếp' },
     paused: { en: 'Paused', vi: 'Tạm dừng' },
+    chillMode: { en: 'Chill', vi: 'Nhạc Chill' },
+    remixMode: { en: 'Remix', vi: 'Nhạc Remix' },
+    remixBeatEngine: {
+      en: 'Real-Time Beat Reactive LED',
+      vi: 'Đồ thị LED nhảy theo Beat thực',
+    },
+    beatLedTab: { en: 'Beat LED', vi: 'Beat LED' },
+    upNextTab: { en: 'Up Next', vi: 'Danh sách' },
+    remixPlaylistLabel: { en: 'Remix Queue', vi: 'Danh sách Remix' },
     bentoTitle: {
       en: 'Beyond the codebase',
       vi: 'Ngoài những dòng code',
     },
   },
   contact: {
-    eyebrow: { en: '04 / Contact', vi: '04 / Liên hệ' },
+    eyebrow: { en: '07 / Contact', vi: '07 / Liên hệ' },
     heading: {
       en: 'Let’s build something unforgettable.',
       vi: 'Cùng nhau tạo nên điều đáng nhớ.',

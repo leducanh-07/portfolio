@@ -15,6 +15,8 @@ export function Navbar() {
 
   const navLinks = [
     { href: '#work', label: t(TRANSLATIONS.nav.work) },
+    { href: '#services', label: t(TRANSLATIONS.nav.services) },
+    { href: '#lab', label: t(TRANSLATIONS.nav.lab) },
     { href: '#about', label: t(TRANSLATIONS.nav.about) },
     { href: '#entertainment', label: t(TRANSLATIONS.nav.entertainment) },
     { href: '#contact', label: t(TRANSLATIONS.nav.contact) },
@@ -32,7 +34,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed left-1/2 top-4 z-40 w-[calc(100%-1.5rem)] max-w-4xl -translate-x-1/2">
+    <header className="fixed left-1/2 top-4 z-40 w-[calc(100%-1.5rem)] max-w-5xl -translate-x-1/2">
       <nav
         aria-label="Primary Navigation"
         className="glass-card mystical-glow flex items-center justify-between rounded-full px-4 py-2.5 sm:px-6"
@@ -51,12 +53,12 @@ export function Navbar() {
         </a>
 
         {/* Desktop Links */}
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-3.5 md:flex lg:gap-6">
           {navLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className="text-xs font-semibold tracking-wider text-purple-100/85 uppercase transition hover:text-white focus:outline-none focus-visible:text-purple-300"
+                className="whitespace-nowrap text-xs font-semibold tracking-wider text-purple-100/85 uppercase transition hover:text-white focus:outline-none focus-visible:text-purple-300"
               >
                 {link.label}
               </a>
@@ -93,7 +95,7 @@ export function Navbar() {
                   className="w-[2.5px] rounded-full bg-pink-400"
                 />
               </span>
-              <span className="hidden font-mono text-[11px] sm:inline">
+              <span className="hidden font-mono text-[11px] lg:inline">
                 {t(TRANSLATIONS.nav.playing)}
               </span>
             </button>
